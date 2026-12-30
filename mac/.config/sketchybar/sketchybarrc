@@ -1,21 +1,23 @@
 #!/bin/bash
-# $SKETCHYBAR config with correct per-monitor workspace display
+# sketchybar config – AeroSpace-Workspaces pro Monitor, front_app, Akku/Lautstärke/Uhr
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 CONFIG_DIR="$HOME/.config/sketchybar"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 ITEM_DIR="$CONFIG_DIR/items"
-SKETCHYBAR="/opt/homebrew/bin/sketchybar"
 FONT="Hack Nerd Font"
+
+# Workspaces in Anzeige-Reihenfolge
+WORKSPACES=(1 2 3 4 0 11)
 
 source "$CONFIG_DIR/colors.sh"
 
-##### Bar Appearance #####
-$SKETCHYBAR --bar \
+##### Bar #####
+sketchybar --bar \
   position=top \
   height=22 \
-  color=0xff2b2b2b \
+  color=$BAR_COLOR \
   border_width=0 \
   shadow=off \
   margin=0 \
@@ -28,136 +30,98 @@ $SKETCHYBAR --bar \
 default=(
   padding_left=0
   padding_right=0
-  icon.font="Hack Nerd Font:Regular:11.0"
-  label.font="Hack Nerd Font:Regular:11.0"
-  icon.color=0xffaaaaaa
-  label.color=0xffaaaaaa
+  icon.font="$FONT:Regular:11.0"
+  label.font="$FONT:Regular:11.0"
+  icon.color=$FG
+  label.color=$FG
   icon.padding_left=6
   icon.padding_right=2
   label.padding_left=2
   label.padding_right=6
   updates=on
 )
-$SKETCHYBAR --default "${default[@]}"
+sketchybar --default "${default[@]}"
 
 ##### Workspaces #####
-$SKETCHYBAR --add event aerospace_workspace_change
+sketchybar --add event aerospace_workspace_change
 
-# Function to get monitor ID for a workspace
-get_monitor_for_workspace() {
-  local ws_id=$1
-  for monitor_id in $(/opt/homebrew/bin/aerospace list-monitors --format "%{monitor-id}"); do
-    if /opt/homebrew/bin/aerospace list-workspaces --monitor "$monitor_id" --format "%{workspace}" | grep -q "^$ws_id$"; then
-      echo "$monitor_id"
+# Monitor-ID, auf dem ein Workspace liegt (Fallback: 1)
+monitor_for_workspace() {
+  local monitor
+  for monitor in $(aerospace list-monitors --format "%{monitor-id}"); do
+    if aerospace list-workspaces --monitor "$monitor" --format "%{workspace}" | grep -qx "$1"; then
+      echo "$monitor"
       return
     fi
   done
-  echo "1"  # Default to monitor 1
+  echo 1
 }
 
-ws_idx=0
-for sid in 1 2 3 4 0 11; do
-    arrangement_id=$(get_monitor_for_workspace "$sid")
+order=()
+for sid in "${WORKSPACES[@]}"; do
+  display=$(monitor_for_workspace "$sid")
 
-    # Trennlinie zwischen Workspaces
-    if [ "$ws_idx" -gt 0 ]; then
-        $SKETCHYBAR --add item sep.$sid left \
-          --set sep.$sid \
-            display="$arrangement_id" \
-            icon="│" \
-            icon.font="Hack Nerd Font:Regular:11.0" \
-            icon.color=0xff666666 \
-            icon.padding_left=2 \
-            icon.padding_right=2 \
-            label.drawing=off \
-            background.drawing=off \
-            updates=off
-    fi
+  # Trennlinie vor jedem Workspace außer dem ersten
+  if [ ${#order[@]} -gt 0 ]; then
+    sketchybar --add item sep.$sid left \
+      --set sep.$sid \
+        display="$display" \
+        icon="│" \
+        icon.color=$SEPARATOR \
+        icon.padding_left=2 \
+        icon.padding_right=2 \
+        label.drawing=off \
+        updates=off
+    order+=("sep.$sid")
+  fi
 
-    $SKETCHYBAR --add item space.$sid left \
-      --set space.$sid \
-        display="$arrangement_id" \
-        drawing=on \
-        background.color=#0b111a \
-        background.corner_radius=5 \
-        background.drawing=off \
-        background.border_color=#0b111a \
-        background.border_width=0 \
-        background.height=22 \
-        icon="$sid" \
-        icon.font="Hack Nerd Font:Regular:11.0" \
-        icon.color=0xffaaaaaa \
-        icon.padding_left=8 \
-        icon.padding_right=4 \
-        label="" \
-        label.drawing=on \
-        label.font="sketchybar-app-font:Regular:13.0" \
-        label.color=0xffaaaaaa \
-        label.padding_left=0 \
-        label.padding_right=8 \
-        label.y_offset=-1 \
-        update_freq=0.5 \
-        click_script="aerospace workspace $sid" \
-        script="$CONFIG_DIR/plugins/aerospace.sh $sid" \
-      --subscribe space.$sid aerospace_workspace_change
-
-    ws_idx=$((ws_idx + 1))
+  sketchybar --add item space.$sid left \
+    --set space.$sid \
+      display="$display" \
+      background.corner_radius=5 \
+      background.height=22 \
+      background.drawing=off \
+      icon="$sid" \
+      icon.padding_left=8 \
+      icon.padding_right=4 \
+      label.font="sketchybar-app-font:Regular:13.0" \
+      label.padding_left=0 \
+      label.padding_right=8 \
+      label.y_offset=-1 \
+      click_script="aerospace workspace $sid" \
+      script="$PLUGIN_DIR/aerospace.sh $sid" \
+    --subscribe space.$sid aerospace_workspace_change
+  order+=("space.$sid")
 done
 
-##### App-Icons beim Start laden #####
-for monitor in $(/opt/homebrew/bin/aerospace list-monitors --format "%{monitor-id}"); do
-  for sid in $(/opt/homebrew/bin/aerospace list-workspaces --monitor "$monitor" --empty no --format "%{workspace}"); do
-    apps=$(/opt/homebrew/bin/aerospace list-windows --workspace "$sid" --format "%{app-name}" | head -5)
-
-    $SKETCHYBAR --set space.$sid drawing=on
-
-    icon_strip=" "
-    if [ -n "${apps}" ]; then
-      while read -r app; do
-        icon_strip+=" $($CONFIG_DIR/plugins/icon_map_fn.sh "$app")"
-      done <<<"${apps}"
-    else
-      icon_strip=""
-    fi
-
-    $SKETCHYBAR --set space.$sid label="$icon_strip"
-  done
-done
+# App-Icons initial befüllen (danach via AeroSpace exec-on-workspace-change)
+"$PLUGIN_DIR/update_workspace_icons.sh"
 
 ##### Front App #####
 source "$ITEM_DIR/front_app.sh"
 
-##### Rechte Items #####
-$SKETCHYBAR \
+##### Rechts #####
+sketchybar \
   --add item battery right \
   --set battery \
     update_freq=120 \
     script="$PLUGIN_DIR/battery.sh" \
-    icon.font="Hack Nerd Font:Regular:11.0" \
-    icon.color=0xffaaaaaa \
-    label.color=0xffaaaaaa \
-    padding_left=0 \
-    padding_right=0 \
   --subscribe battery system_woke power_source_change \
   \
   --add item volume right \
   --set volume \
     script="$PLUGIN_DIR/volume.sh" \
-    icon.font="Hack Nerd Font:Regular:11.0" \
-    icon.color=0xffaaaaaa \
-    label.color=0xffaaaaaa \
-    padding_left=0 \
-    padding_right=0 \
   --subscribe volume volume_change \
   \
   --add item clock right \
   --set clock \
     update_freq=10 \
-    script="$PLUGIN_DIR/clock.sh" \
-    icon.font="Hack Nerd Font:Regular:11.0" \
-    icon.color=0xffaaaaaa \
-    label.color=0xffaaaaaa \
-    padding_left=0 \
-    padding_right=6
+    padding_right=6 \
+    script="$PLUGIN_DIR/clock.sh"
 
-$SKETCHYBAR --update
+##### Reihenfolge erzwingen #####
+# Läuft die Config parallel (brew-Service + AeroSpace after-startup reload),
+# können Items durcheinander hinzugefügt werden – hier fix sortieren.
+sketchybar --reorder "${order[@]}" front_app battery volume clock
+
+sketchybar --update

@@ -1,16 +1,24 @@
 # Place a copy of this config to ~/.aerospace.toml
 # After that, you can edit ~/.aerospace.toml to your liking
 
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Workspaces bleiben bestehen, auch wenn sie leer sind (nur mit config-version = 2)
+persistent-workspaces = ["1", "2", "3", "4", "0", "11"]
+
 # You can use it to add commands that run after AeroSpace startup.
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
-after-startup-command = ['exec-and-forget /usr/bin/python3 /Users/v2cqddc/.config/sketchybar/plugins/setup_monitors.py']
+# SketchyBar neu laden, sobald AeroSpace die Workspaces auf die Monitore verteilt hat
+after-startup-command = ['exec-and-forget /opt/homebrew/bin/sketchybar --reload']
 
 # Start AeroSpace at login
 start-at-login = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
-enable-normalization-flatten-containers = true
-enable-normalization-opposite-orientation-for-nested-containers = true
+# aus, damit 'split' wie bei i3 funktioniert (nächstes Fenster unter/neben dem aktuellen)
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = false
 
 # Notify Sketchybar about workspace change and update icons
 exec-on-workspace-change = ['/bin/bash', '-c', 'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE PREV_WORKSPACE=$AEROSPACE_PREV_WORKSPACE && ~/.config/sketchybar/plugins/update_workspace_icons.sh']
@@ -103,7 +111,7 @@ outer.left = 5
     # end tell'
     # '''
     # Alt (Option) + Enter -> neues Terminal-Fenster
-    alt-enter = 'exec-and-forget open -a "/Applications/kitty.app"'
+    alt-enter = 'exec-and-forget osascript -e "tell application \"iTerm\" to create window with default profile"'
 
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#layout
@@ -125,6 +133,8 @@ outer.left = 5
     # See: https://nikitabobko.github.io/AeroSpace/commands#resize
     alt-shift-left = 'resize smart -50'
     alt-shift-right = 'resize smart +50'
+    alt-shift-up = 'resize height -50'     # wie i3: Höhe verkleinern
+    alt-shift-down = 'resize height +50'   # wie i3: Höhe vergrößern
 
     # See: httpts://nikitabobko.github.io/AeroSpace/commands#workspace
     alt-1 = 'workspace 1'
@@ -143,9 +153,9 @@ outer.left = 5
     alt-shift-0 = 'move-node-to-workspace 0'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
-    alt-tab = 'workspace-back-and-forth'
+    alt-tab = 'workspace --wrap-around next'                   # wie i3: nächster Workspace
     # See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
-    alt-shift-tab = 'move-workspace-to-monitor --wrap-around next'
+    alt-shift-tab = 'workspace-back-and-forth'     # zuletzt benutzter Workspace
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#mode
     alt-shift-w = 'mode service'
@@ -154,24 +164,31 @@ outer.left = 5
 # See: https://nikitabobko.github.ioeAeroSpace/commands#layout
 alt-e = 'layout tiles horizontal vertical'
 alt-g = 'layout accordion horizontal vertical'
-alt-ctrl-h = 'layout tiles horizontal'   # nächstes Fenster spawnt rechts
-alt-ctrl-v = 'layout tiles vertical'     # nächstes Fenster spawnt unten
+alt-ctrl-h = 'split horizontal'   # wie i3 split h: nächstes Fenster spawnt rechts
+alt-ctrl-v = 'split vertical'     # wie i3 split v: nächstes Fenster spawnt unten
+alt-s = 'layout accordion vertical'     # i3 stacking -> accordion
+alt-w = 'layout accordion horizontal'   # i3 tabbed -> accordion
+alt-shift-space = 'layout floating tiling'   # floating an/aus
+alt-q = 'close'                     # Fenster schließen
+alt-shift-b = 'exec-and-forget open -a "Brave Browser"'
+alt-shift-c = 'reload-config'
 alt-f = 'fullscreen'
 alt-y = ['focus right', 'join-with down', 'layout tiles horizontal']
 
-# Ctrl + Alt + Left → vorheriger Workspace
-ctrl-alt-left = 'workspace prev'
+# Ctrl + Alt + Shift + Left → vorheriger Workspace
+ctrl-alt-shift-left = 'workspace prev'
 
-# Ctrl + Alt + Right → nächster Workspace
-ctrl-alt-right = 'workspace next'
+# Ctrl + Alt + Shift + Right → nächster Workspace
+ctrl-alt-shift-right = 'workspace next'
 
 [workspace-to-monitor-force-assignment]
-1 = 1
-2 = 1
-3 = 1
-4 = 1
-0 = 2
-11 = 3
+# Muster = Teil des Monitornamens (Groß/Klein egal). Liste = Fallback-Reihenfolge.
+1 = 'main'
+2 = 'main'
+3 = 'main'
+4 = 'main'
+0 = ['ULTRAGEAR', 'secondary', 'main']        # zweiter Monitor
+11 = ['built-in', 'secondary', 'main']        # Laptop-Bildschirm
 
 [mode.service.binding]
     esc = ['reload-config', 'mode main']

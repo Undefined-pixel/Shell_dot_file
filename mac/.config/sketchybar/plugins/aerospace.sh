@@ -1,25 +1,22 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# Hebt den fokussierten Workspace hervor. Aufruf: aerospace.sh <workspace>
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+source "$HOME/.config/sketchybar/colors.sh"
 
-FOCUSED_WORKSPACE=$(/opt/homebrew/bin/aerospace list-workspaces --focused)
-
-if [ "$1" = "$FOCUSED_WORKSPACE" ]; then
-  # Aktiver Workspace — helles Highlight
-  /opt/homebrew/bin/sketchybar --set space.$1 \
-    background.color=0xff444444 \
+if [ "$1" = "$(aerospace list-workspaces --focused)" ]; then
+  sketchybar --set space.$1 \
     background.drawing=on \
-    background.border_color=0xffaaaaaa \
+    background.color=$ACTIVE_BG \
+    background.border_color=$ACTIVE_BORDER \
     background.border_width=1 \
-    background.corner_radius=5 \
-    icon.color=0xffffffff \
-    label.color=0xffffffff
+    icon.color=$FG_ACTIVE \
+    label.color=$FG_ACTIVE
 else
-  # Inaktiver Workspace — transparent
-  /opt/homebrew/bin/sketchybar --set space.$1 \
-    background.color=0x00000000 \
+  sketchybar --set space.$1 \
     background.drawing=off \
+    background.color=$TRANSPARENT \
     background.border_width=0 \
-    icon.color=0xffaaaaaa \
-    label.color=0xffaaaaaa
+    icon.color=$FG \
+    label.color=$FG
 fi

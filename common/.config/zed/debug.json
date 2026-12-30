@@ -1,0 +1,11 @@
+// Zed debug configurations (global)
+// Start with F4, then pick an entry.
+[
+  {
+    "label": "Aktuelle Datei debuggen",
+    "adapter": "Debugpy",
+    "program": "$ZED_FILE",
+    "request": "launch",
+    "cwd": "$ZED_DIRNAME"
+  }
+]

@@ -1,0 +1,29 @@
+Python in Neovim (LazyVim) – Tastenkürzel
+==========================================
+
+<leader> = Leertaste
+
+Aktion                    Taste/Befehl
+------------------------  ----------------------------------
+Datei ausführen           Terminal mit <C-/>, dann python main.py
+                          oder :!.venv/bin/python %
+Zur Definition springen   gd
+Verwendungen anzeigen     gr
+Doku anzeigen             K
+Code-Aktionen             <leader>ca
+Imports aufräumen         <leader>co
+Umbenennen                <leader>cr
+Formatieren (black)       <leader>cf  (passiert auch beim Speichern)
+venv auswählen            <leader>cv
+Breakpoint setzen         <leader>db
+Debugger starten          <leader>dc
+Debug-UI ein/aus          <leader>du
+Test unter dem Cursor     <leader>tr
+Alle Tests der Datei      <leader>tt
+Alle Tests im Projekt     <leader>tT
+Test-Übersicht            <leader>ts
+Test-Ausgabe              <leader>to
+Test debuggen             <leader>td
+
+Tipp: Pro Projekt eine venv anlegen (python3 -m venv .venv)
+und mit <leader>cv auswählen, damit installierte Pakete erkannt werden.

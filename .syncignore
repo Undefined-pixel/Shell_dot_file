@@ -1,0 +1,9 @@
+# Muster, die to_repo.sh / to_host.sh nie kopieren (rsync --exclude-from)
+.DS_Store
+.claude/
+*~
+[#]*#
+nohup.out
+# zed: lokale Prompt-Datenbank
+prompts/
+*.mdb

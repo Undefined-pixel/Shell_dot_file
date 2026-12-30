@@ -1,0 +1,126 @@
+C (und C++) programmieren mit Neovim (LazyVim)
+==============================================
+
+<leader> = Leertaste
+Voraussetzung: ~/.config/nvim/scripts/setup-c.sh wurde einmal ausgeführt.
+
+
+1. Projekt anlegen und Datei öffnen
+-----------------------------------
+  mkdir ~/hallo && cd ~/hallo
+  nvim main.c
+
+  Beispielcode:
+
+    #include <stdio.h>
+
+    int main(void) {
+        printf("Hallo Welt\n");
+        return 0;
+    }
+
+  Speichern: :w   (der Code wird beim Speichern automatisch formatiert)
+
+
+2. Was der Editor beim Tippen für dich macht (clangd)
+-----------------------------------------------------
+  - Autovervollständigung erscheint beim Tippen, annehmen mit <Enter>
+  - Fehler und Warnungen werden direkt im Code angezeigt
+
+  Aktion                          Taste
+  ------------------------------  -------------
+  Zur Definition springen         gd
+  Alle Verwendungen anzeigen      gr
+  Doku/Typ unter Cursor           K
+  Zwischen .c und .h wechseln     <leader>ch
+  Code-Aktionen (Quick-Fix)       <leader>ca
+  Umbenennen (überall)            <leader>cr
+  Datei formatieren               <leader>cf
+  Fehlermeldung der Zeile         <leader>cd
+  Nächster / vorheriger Fehler    ]d  /  [d
+  Alle Fehler als Liste           <leader>xx
+  Symbole (Funktionen) suchen     <leader>ss
+  Prüfen ob clangd läuft          :LspInfo
+
+
+3. Kompilieren und ausführen
+----------------------------
+  Direkt aus nvim (% = aktuelle Datei):
+    :!clang % -o main && ./main
+
+  Mit Warnungen und Debug-Infos (empfohlen):
+    :!clang -Wall -Wextra -g % -o main && ./main
+
+  Oder im eingebauten Terminal:
+    <C-/>         Terminal öffnen/schließen
+    clang -Wall -g main.c -o main
+    ./main
+
+  Mehrere Dateien:
+    clang -Wall -g main.c helfer.c -o main
+
+  C++ statt C:
+    clang++ -std=c++20 -Wall -g main.cpp -o main
+
+
+4. Debuggen (codelldb)
+----------------------
+  WICHTIG: Programm vorher mit -g kompilieren (siehe oben)!
+
+  1. Cursor auf eine Zeile, Breakpoint setzen:   <leader>db
+  2. Debugger starten:                           <leader>dc
+     -> "Launch file" wählen
+     -> Pfad zum Programm eingeben, z.B. ./main
+  3. Das Programm hält am Breakpoint, links siehst du Variablen.
+
+  Aktion                          Taste
+  ------------------------------  -------------
+  Breakpoint an/aus               <leader>db
+  Start / Weiter                  <leader>dc
+  Über Zeile springen (step over) <leader>dO
+  In Funktion hinein (step into)  <leader>di
+  Aus Funktion heraus (step out)  <leader>do
+  Wert unter Cursor anzeigen      <leader>de
+  Debug-Oberfläche an/aus         <leader>du
+  Debugger beenden                <leader>dt
+
+
+5. Größere Projekte (mehrere Dateien, eigene Header)
+----------------------------------------------------
+  clangd muss wissen, wie dein Projekt kompiliert wird, sonst meldet
+  es fälschlich "file not found" bei deinen Headern.
+
+  Variante A - mit cmake (CMakeLists.txt im Projektordner):
+
+    cmake_minimum_required(VERSION 3.20)
+    project(hallo C)
+    add_executable(main main.c helfer.c)
+
+    Dann im Terminal:
+      cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      cmake --build build
+      ./build/main
+
+    clangd findet build/compile_commands.json automatisch.
+
+  Variante B - ohne cmake: Datei .clangd im Projektordner anlegen:
+
+    CompileFlags:
+      Add: [-Wall, -Iinclude, -std=c17]
+
+    (für C++ z.B. -std=c++20 statt -std=c17)
+
+
+6. Typischer Ablauf
+-------------------
+  1. nvim main.c
+  2. Code schreiben, auf rote/gelbe Markierungen achten (]d springt hin)
+  3. :w speichern
+  4. <C-/> Terminal -> clang -Wall -g main.c -o main && ./main
+  5. Fehler im Programm? Breakpoint (<leader>db), Debugger (<leader>dc)
+
+
+Hilfe
+-----
+  <leader> drücken und kurz warten -> zeigt alle verfügbaren Tastenkürzel
+  :checkhealth                     -> prüft, ob alles richtig installiert ist

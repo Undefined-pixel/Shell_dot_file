@@ -1,8 +1,5 @@
-#!/bin/sh
+#!/bin/bash
 
-# The $NAME variable is passed from sketchybar and holds the name of
-# the item invoking this script:
-# https://felixkratz.github.io/SketchyBar/config/events#events-and-scripting
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-/opt/homebrew/bin/sketchybar --set "$NAME" label="$(date '+%b %e, %-l:%M %p')"
-
+sketchybar --set "$NAME" label="$(date '+%b %e, %-l:%M %p')"

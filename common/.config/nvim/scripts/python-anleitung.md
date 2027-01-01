@@ -1,158 +1,158 @@
-# Python programmieren mit dieser Neovim-Config
+# Python development with this Neovim config
 
-Die Config basiert auf **LazyVim** mit aktiviertem Python-Extra. Installiert sind `pyright` (Sprachserver), `ruff` (Linter), `black` (Formatierer) und `debugpy` (Debugger), außerdem neotest mit pytest-Adapter.
+This config is based on **LazyVim** with the Python extra enabled. It comes with `pyright` (language server), `ruff` (linter), `black` (formatter) and `debugpy` (debugger), plus neotest with the pytest adapter.
 
-> `<leader>` ist die **Leertaste**. Wenn du sie drückst und kurz wartest, zeigt dir which-key alle möglichen Tastenkombinationen an.
+> `<leader>` is the **space bar**. Press it and wait a moment, and which-key shows you all available key combinations.
 
 ---
 
-## 1. Projekt anlegen
+## 1. Create a project
 
 ```bash
-mkdir ~/projekte/meinprojekt && cd ~/projekte/meinprojekt
-python3 -m venv .venv          # virtuelle Umgebung anlegen
+mkdir ~/projects/myproject && cd ~/projects/myproject
+python3 -m venv .venv          # create a virtual environment
 source .venv/bin/activate
-pip install requests pytest    # Pakete nach Bedarf
+pip install requests pytest    # packages as needed
 nvim .
 ```
 
-**Wichtig:** Lege für jedes Projekt eine eigene `.venv` an. Nur dann erkennt pyright die installierten Pakete, und du bekommst keine falschen `Import could not be resolved`-Fehler.
+**Important:** Create a separate `.venv` for each project. Only then can pyright find the installed packages, and you won't get false `Import could not be resolved` errors.
 
-## 2. venv in Neovim auswählen
+## 2. Select the venv in Neovim
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `<leader>cv` | virtuelle Umgebung auswählen (venv-selector, braucht `fd`) |
+| `<leader>cv` | select virtual environment (venv-selector, requires `fd`) |
 
-Wähle hier `.venv/bin/python` aus. Die Auswahl wird gespeichert und beim nächsten Öffnen automatisch geladen. Wenn du Neovim aus einem Terminal mit aktivierter venv startest, wird diese meistens schon automatisch erkannt.
+Select `.venv/bin/python` here. Your choice is saved and loaded automatically the next time you open the project. If you start Neovim from a terminal with an activated venv, it is usually detected automatically.
 
-## 3. Dateien finden und navigieren
+## 3. Find files and navigate
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `<leader><leader>` oder `<leader>ff` | Datei suchen |
-| `<leader>/` | Text im ganzen Projekt suchen (grep) |
-| `<leader>e` | Dateibaum ein- und ausblenden |
-| `<S-h>` / `<S-l>` | vorheriger / nächster Buffer (Tab) |
-| `<leader>bd` | Buffer schließen |
-| `<C-h/j/k/l>` | zwischen Fenstern wechseln |
+| `<leader><leader>` or `<leader>ff` | find file |
+| `<leader>/` | search text in the whole project (grep) |
+| `<leader>e` | toggle file tree |
+| `<S-h>` / `<S-l>` | previous / next buffer (tab) |
+| `<leader>bd` | close buffer |
+| `<C-h/j/k/l>` | switch between windows |
 
-## 4. Code-Intelligenz (LSP: pyright + ruff)
+## 4. Code intelligence (LSP: pyright + ruff)
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `gd` | zur Definition springen |
-| `gr` | alle Verwendungen anzeigen |
-| `K` | Dokumentation und Typ unter dem Cursor |
-| `gK` | Signatur-Hilfe (Funktionsparameter) |
-| `<leader>ca` | Code-Aktionen (z. B. Import hinzufügen, Fehler beheben) |
-| `<leader>co` | Imports sortieren und aufräumen (ruff) |
-| `<leader>cr` | Symbol umbenennen (im ganzen Projekt) |
-| `<leader>ss` | Symbole der Datei (Funktionen, Klassen) |
-| `<C-o>` | zurück an die vorherige Position springen |
+| `gd` | go to definition |
+| `gr` | show all references |
+| `K` | documentation and type under the cursor |
+| `gK` | signature help (function parameters) |
+| `<leader>ca` | code actions (e.g. add import, fix error) |
+| `<leader>co` | sort and clean up imports (ruff) |
+| `<leader>cr` | rename symbol (across the whole project) |
+| `<leader>ss` | symbols in the file (functions, classes) |
+| `<C-o>` | jump back to the previous position |
 
-**Autovervollständigung** (blink.cmp) öffnet sich beim Tippen von selbst:
-- `<C-n>` / `<C-p>`: nächster / vorheriger Vorschlag
-- `<CR>` (Enter): Vorschlag übernehmen
-- `<C-Space>`: Vorschläge manuell öffnen
+**Autocompletion** (blink.cmp) opens by itself as you type:
+- `<C-n>` / `<C-p>`: next / previous suggestion
+- `<CR>` (Enter): accept suggestion
+- `<C-Space>`: open suggestions manually
 
-## 5. Fehler und Warnungen
+## 5. Errors and warnings
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `]d` / `[d` | nächste / vorherige Diagnose |
-| `]e` / `[e` | nächster / vorheriger Fehler |
-| `<leader>cd` | Diagnose der aktuellen Zeile als Popup |
-| `<leader>xx` | alle Probleme als Liste (Trouble) |
+| `]d` / `[d` | next / previous diagnostic |
+| `]e` / `[e` | next / previous error |
+| `<leader>cd` | show diagnostics for the current line in a popup |
+| `<leader>xx` | list all problems (Trouble) |
 
-## 6. Formatieren
+## 6. Formatting
 
-Beim **Speichern** (`:w`) formatiert **black** die Datei automatisch.
+**black** formats the file automatically **on save** (`:w`).
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `<leader>cf` | jetzt formatieren |
-| `<leader>uf` | Auto-Format ein/aus (global) |
-| `<leader>uF` | Auto-Format ein/aus (nur dieser Buffer) |
+| `<leader>cf` | format now |
+| `<leader>uf` | toggle auto-format (global) |
+| `<leader>uF` | toggle auto-format (this buffer only) |
 
-## 7. Code ausführen
+## 7. Run code
 
-| Taste / Befehl | Aktion |
+| Key / command | Action |
 |---|---|
-| `<C-/>` | Terminal unten öffnen/schließen, dann z. B. `python main.py` |
-| `:!.venv/bin/python %` | aktuelle Datei mit dem venv-Python ausführen (`%` = aktuelle Datei) |
-| `:!python3 %` | aktuelle Datei mit dem System-Python ausführen |
+| `<C-/>` | open/close the terminal at the bottom, then run e.g. `python main.py` |
+| `:!.venv/bin/python %` | run the current file with the venv Python (`%` = current file) |
+| `:!python3 %` | run the current file with the system Python |
 
-Im Terminal kommst du mit `<Esc><Esc>` in den Normal-Modus, um zu scrollen oder zu kopieren.
+In the terminal, press `<Esc><Esc>` to enter normal mode so you can scroll or copy.
 
-## 8. Debuggen (nvim-dap + debugpy)
+## 8. Debugging (nvim-dap + debugpy)
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `<leader>db` | Breakpoint setzen/entfernen |
-| `<leader>dB` | bedingter Breakpoint |
-| `<leader>dc` | Debugger starten / weiterlaufen lassen |
-| `<leader>di` | in die Funktion hineinspringen (step into) |
-| `<leader>dO` | über die Zeile springen (step over) |
-| `<leader>do` | aus der Funktion heraus (step out) |
-| `<leader>du` | Debug-Oberfläche ein/aus |
-| `<leader>de` | Ausdruck auswerten (auch im Visual-Modus) |
-| `<leader>dt` | Debugger beenden |
-| `<leader>dPt` | Testmethode debuggen |
-| `<leader>dPc` | Testklasse debuggen |
+| `<leader>db` | toggle breakpoint |
+| `<leader>dB` | conditional breakpoint |
+| `<leader>dc` | start debugger / continue |
+| `<leader>di` | step into the function |
+| `<leader>dO` | step over the line |
+| `<leader>do` | step out of the function |
+| `<leader>du` | toggle debug UI |
+| `<leader>de` | evaluate expression (also in visual mode) |
+| `<leader>dt` | terminate debugger |
+| `<leader>dPt` | debug test method |
+| `<leader>dPc` | debug test class |
 
-Bei `<leader>dc` fragt dich der Debugger nach einer Konfiguration. Für ein normales Skript wählst du **„file“**. In der Config ist `justMyCode = false` gesetzt. Dadurch kannst du auch in den Code von Bibliotheken hineinsteppen.
+When you press `<leader>dc`, the debugger asks for a configuration. For a normal script, choose **"file"**. The config sets `justMyCode = false`, so you can also step into library code.
 
 ## 9. Tests (neotest + pytest)
 
-Testdateien heißen `test_*.py`, Testfunktionen `test_*`.
+Test files are named `test_*.py`, test functions `test_*`.
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `<leader>tr` | Test unter dem Cursor |
-| `<leader>tt` | alle Tests der Datei |
-| `<leader>tT` | alle Tests im Projekt |
-| `<leader>tl` | letzten Test wiederholen |
-| `<leader>ts` | Testübersicht ein/aus |
-| `<leader>to` | Ausgabe des Tests anzeigen |
-| `<leader>td` | Test unter dem Cursor debuggen |
+| `<leader>tr` | run test under the cursor |
+| `<leader>tt` | run all tests in the file |
+| `<leader>tT` | run all tests in the project |
+| `<leader>tl` | rerun the last test |
+| `<leader>ts` | toggle test summary |
+| `<leader>to` | show test output |
+| `<leader>td` | debug test under the cursor |
 
-## 10. Schnelles Editieren
+## 10. Fast editing
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `gcc` | Zeile aus- oder einkommentieren (`gc` im Visual-Modus) |
-| `s` | Sprung zu einer beliebigen Stelle (flash) |
-| `vaf` / `vif` | ganze Funktion / Funktionsinhalt markieren |
-| `vac` / `vic` | ganze Klasse / Klasseninhalt markieren |
-| `]f` / `[f` | nächste / vorherige Funktion |
-| `<A-j>` / `<A-k>` | Zeile nach unten / oben verschieben |
-| `<leader>sr` | Suchen und Ersetzen im Projekt (grug-far) |
+| `gcc` | comment or uncomment line (`gc` in visual mode) |
+| `s` | jump to any position (flash) |
+| `vaf` / `vif` | select whole function / function body |
+| `vac` / `vic` | select whole class / class body |
+| `]f` / `[f` | next / previous function |
+| `<A-j>` / `<A-k>` | move line down / up |
+| `<leader>sr` | search and replace in the project (grug-far) |
 
-## 11. Wenn etwas nicht geht
+## 11. When something doesn't work
 
-| Befehl | Wofür |
+| Command | Purpose |
 |---|---|
-| `:LspInfo` | Läuft pyright bzw. ruff für diese Datei? |
-| `:Mason` | Tools installieren oder aktualisieren |
-| `:Lazy` | Plugins verwalten oder updaten |
-| `:checkhealth` | allgemeine Diagnose |
-| `:ConformInfo` | Welcher Formatierer greift? |
+| `:LspInfo` | Is pyright or ruff running for this file? |
+| `:Mason` | install or update tools |
+| `:Lazy` | manage or update plugins |
+| `:checkhealth` | general diagnostics |
+| `:ConformInfo` | Which formatter is being used? |
 
-**Typische Probleme:**
-- **Imports werden rot markiert:** Es ist keine venv ausgewählt. Wähle sie mit `<leader>cv` und starte bei Bedarf mit `:LspRestart` neu.
-- **Debugger startet nicht:** Prüfe in `:Mason`, ob `debugpy` installiert ist.
-- **Tests werden nicht gefunden:** `pytest` muss in der ausgewählten venv installiert sein.
-- **Neue Maschine:** `scripts/setup-python.sh` installiert alles. Mit `--basedpyright` läuft es ohne Node. Für `<leader>cv` zusätzlich `brew install fd`.
+**Common problems:**
+- **Imports are marked red:** No venv is selected. Select it with `<leader>cv` and restart the language server with `:LspRestart` if needed.
+- **Debugger doesn't start:** Check in `:Mason` whether `debugpy` is installed.
+- **Tests aren't found:** `pytest` must be installed in the selected venv.
+- **New machine:** `scripts/setup-python.sh` installs everything. With `--basedpyright` it works without Node. For `<leader>cv`, also run `brew install fd`.
 
 ---
 
-## Typischer Ablauf
+## Typical workflow
 
-1. `cd projekt && source .venv/bin/activate && nvim .`
-2. Datei öffnen mit `<leader><leader>`
-3. Code schreiben, mit `K` und `gd` nachschlagen, Fehler mit `<leader>ca` beheben
-4. `:w` speichern, black formatiert dabei automatisch
-5. Mit `<C-/>` das Terminal öffnen und `python main.py` ausführen
-6. Tests mit `<leader>tt` laufen lassen
-7. Bei Bugs: Breakpoint mit `<leader>db` setzen, dann `<leader>dc` und „file“ wählen
+1. `cd myproject && source .venv/bin/activate && nvim .`
+2. Open a file with `<leader><leader>`
+3. Write code, look things up with `K` and `gd`, fix errors with `<leader>ca`
+4. Save with `:w`; black formats the file automatically
+5. Open the terminal with `<C-/>` and run `python main.py`
+6. Run the tests with `<leader>tt`
+7. For bugs: set a breakpoint with `<leader>db`, then press `<leader>dc` and choose "file"

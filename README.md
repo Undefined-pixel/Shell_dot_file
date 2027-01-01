@@ -30,7 +30,6 @@ Beide Skripte verstehen `-n` für einen Dry-Run (`./to_host.sh -n`).
 - Was nie kopiert wird, steht in `.syncignore`.
 
 ## Neuer Rechner
-
 ```sh
 git clone <repo> ~/repo/Shell_dot_file && cd ~/repo/Shell_dot_file
 ./to_host.sh

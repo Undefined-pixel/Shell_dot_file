@@ -8,6 +8,8 @@
 // command palette (cmd-shift-p / ctrl-shift-p)
 
 {
+  // Linux: Rahmen vom Fenstermanager zeichnen lassen (setup_kde.py)
+  "window_decorations": "server",
   "vim_mode": true,
   "ui_font_size": 16,
   "buffer_font_size": 16,

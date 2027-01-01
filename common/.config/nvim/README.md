@@ -1,14 +1,14 @@
 # Neovim Config
 
-LazyVim-basierte Config mit Support fuer Python, C++, JavaScript/TypeScript, Java und Rust.
+LazyVim-based config with support for Python, C++, JavaScript/TypeScript, Java and Rust.
 
-## Voraussetzungen
+## Requirements
 
 ```bash
-# Clipboard support (bereits installiert)
+# Clipboard support (already installed)
 sudo pacman -S xclip
 
-# Fuer die jeweiligen Sprachen braucht Mason die folgenden Tools:
+# Mason needs the following tools for the respective languages:
 # Python: pip
 # C++: cmake, gcc/clang
 # JavaScript: npm/node
@@ -16,100 +16,100 @@ sudo pacman -S xclip
 # Rust: rustup/cargo
 ```
 
-Beim ersten Start installiert Mason automatisch alle LSPs, Formatter und DAP-Adapter.
+On first start, Mason automatically installs all LSPs, formatters and DAP adapters.
 
 ## Debugger Keybindings (DAP)
 
-| Taste | Aktion |
+| Key | Action |
 |---|---|
-| `<leader>db` | Breakpoint setzen/entfernen |
-| `<leader>dB` | Breakpoint mit Bedingung |
-| `<leader>dc` | Continue / Debugging starten |
+| `<leader>db` | Toggle breakpoint |
+| `<leader>dB` | Conditional breakpoint |
+| `<leader>dc` | Continue / start debugging |
 | `<leader>dC` | Run to Cursor |
 | `<leader>di` | Step Into |
 | `<leader>do` | Step Over |
 | `<leader>dO` | Step Out |
 | `<leader>dp` | Pause |
 | `<leader>dr` | Toggle REPL |
-| `<leader>ds` | Session starten |
-| `<leader>dt` | Debugging beenden (Terminate) |
-| `<leader>dw` | Widgets anzeigen (Hover) |
+| `<leader>ds` | Start session |
+| `<leader>dt` | Stop debugging (Terminate) |
+| `<leader>dw` | Show widgets (Hover) |
 
-## Debugger pro Sprache
+## Debugger by Language
 
 ### Python (debugpy)
 
-Mason installiert `debugpy` automatisch. Einfach Breakpoint setzen und `<leader>dc` druecken.
+Mason installs `debugpy` automatically. Just set a breakpoint and press `<leader>dc`.
 
 ```
-1. Oeffne eine .py Datei
-2. <leader>db  -> Breakpoint setzen
-3. <leader>dc  -> Debugging starten (waehle "Launch file")
+1. Open a .py file
+2. <leader>db  -> Set breakpoint
+3. <leader>dc  -> Start debugging (choose "Launch file")
 ```
 
 ### C++ (codelldb)
 
-Mason installiert `codelldb` automatisch. Projekt muss mit Debug-Symbolen kompiliert sein:
+Mason installs `codelldb` automatically. The project must be compiled with debug symbols:
 
 ```bash
-# Kompilieren mit Debug-Symbolen
+# Compile with debug symbols
 g++ -g -o main main.cpp
-# oder mit CMake
+# or with CMake
 cmake -DCMAKE_BUILD_TYPE=Debug ..
 ```
 
 ```
-1. Kompiliere mit -g Flag
-2. Oeffne die .cpp Datei
-3. <leader>db  -> Breakpoint setzen
-4. <leader>dc  -> Debugging starten
-5. Pfad zur kompilierten Binary angeben wenn gefragt
+1. Compile with the -g flag
+2. Open the .cpp file
+3. <leader>db  -> Set breakpoint
+4. <leader>dc  -> Start debugging
+5. Enter the path to the compiled binary when asked
 ```
 
 ### JavaScript / TypeScript (js-debug-adapter)
 
-Mason installiert `js-debug-adapter` automatisch.
+Mason installs `js-debug-adapter` automatically.
 
 ```
-1. Oeffne eine .js/.ts Datei
-2. <leader>db  -> Breakpoint setzen
-3. <leader>dc  -> Debugging starten
-4. Waehle "Launch file" (Node.js) oder "Launch Chrome" (Browser)
+1. Open a .js/.ts file
+2. <leader>db  -> Set breakpoint
+3. <leader>dc  -> Start debugging
+4. Choose "Launch file" (Node.js) or "Launch Chrome" (browser)
 ```
 
 ### Java (java-debug-adapter + java-test)
 
-Mason installiert `java-debug-adapter` und `java-test` automatisch via jdtls.
+Mason installs `java-debug-adapter` and `java-test` automatically via jdtls.
 
 ```
-1. Oeffne ein Java-Projekt (mit pom.xml oder build.gradle)
-2. Warte bis jdtls vollstaendig geladen hat (kann beim ersten Mal dauern)
-3. <leader>db  -> Breakpoint setzen
-4. <leader>dc  -> Debugging starten
+1. Open a Java project (with pom.xml or build.gradle)
+2. Wait until jdtls has fully loaded (may take a while the first time)
+3. <leader>db  -> Set breakpoint
+4. <leader>dc  -> Start debugging
 ```
 
-Wichtig: Java braucht JDK 17+ fuer jdtls.
+Important: Java needs JDK 17+ for jdtls.
 
 ### Rust (codelldb)
 
-Teilt sich `codelldb` mit C++. Mason installiert es automatisch.
+Shares `codelldb` with C++. Mason installs it automatically.
 
 ```bash
-# Kompilieren im Debug-Modus (Standard bei cargo build)
+# Compile in debug mode (default for cargo build)
 cargo build
 ```
 
 ```
-1. Oeffne eine .rs Datei in einem Cargo-Projekt
-2. <leader>db  -> Breakpoint setzen
-3. <leader>dc  -> Debugging starten
-4. Waehle die Binary oder nutze "cargo test" zum Debuggen von Tests
+1. Open a .rs file in a Cargo project
+2. <leader>db  -> Set breakpoint
+3. <leader>dc  -> Start debugging
+4. Choose the binary or use "cargo test" to debug tests
 ```
 
 ## Clipboard / Yank
 
-`y` kopiert automatisch in die System-Zwischenablage (via `unnamedplus`).
-Das heisst: `yy` (Zeile kopieren) oder `y` im Visual Mode kopiert direkt,
-und du kannst mit Ctrl+V im Browser einfuegen.
+`y` automatically copies to the system clipboard (via `unnamedplus`).
+This means `yy` (copy line) or `y` in visual mode copies directly,
+and you can paste with Ctrl+V in the browser.
 
-Voraussetzung: `xclip` muss installiert sein (`sudo pacman -S xclip`).
+Requirement: `xclip` must be installed (`sudo pacman -S xclip`).
